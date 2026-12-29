@@ -60,7 +60,27 @@ interface PersistedPrefs {
   demoMode: boolean;
 }
 
+function isStandaloneDemo(): boolean {
+  return Boolean((window as unknown as { __MATERIAL_QBIT_STANDALONE_DEMO__?: boolean }).__MATERIAL_QBIT_STANDALONE_DEMO__);
+}
+
+function generateSeedSpeedHistory(points = 56): SpeedPoint[] {
+  const MiB = 1024 ** 2;
+  const now = Date.now();
+  const list: SpeedPoint[] = [];
+  let dl = 36 * MiB;
+  let ul = 15 * MiB;
+  for (let i = points; i >= 1; i--) {
+    const wave = Math.sin(i * 0.28) * 6.5 * MiB + Math.cos(i * 0.13) * 4 * MiB;
+    dl = Math.max(14 * MiB, Math.min(62 * MiB, 42 * MiB + wave + (Math.random() - 0.5) * 4.5 * MiB));
+    ul = Math.max(6 * MiB, Math.min(26 * MiB, 15.5 * MiB + Math.cos(i * 0.22) * 3.5 * MiB + (Math.random() - 0.5) * 2 * MiB));
+    list.push({ ts: now - i * 1500, dl: Math.round(dl), ul: Math.round(ul) });
+  }
+  return list;
+}
+
 function loadPersisted(): PersistedPrefs {
+  const standalone = isStandaloneDemo();
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
@@ -72,8 +92,8 @@ function loadPersisted(): PersistedPrefs {
           : 'indigo',
         viewMode: parsed.viewMode === 'cards' ? 'cards' : 'table',
         density: parsed.density === 'comfortable' ? 'comfortable' : 'compact',
-        showGraph: typeof parsed.showGraph === 'boolean' ? parsed.showGraph : true,
-        demoMode: Boolean(parsed.demoMode),
+        showGraph: standalone ? true : typeof parsed.showGraph === 'boolean' ? parsed.showGraph : true,
+        demoMode: standalone ? true : Boolean(parsed.demoMode),
       };
     }
   } catch {
@@ -85,7 +105,7 @@ function loadPersisted(): PersistedPrefs {
     viewMode: 'table',
     density: 'compact',
     showGraph: true,
-    demoMode: false,
+    demoMode: standalone,
   };
 }
 
@@ -100,7 +120,6 @@ interface QbitContextValue {
   enterDemoMode: () => void;
   exitDemoMode: () => void;
 
-  // Data
   torrentsMap: Record<string, Torrent>;
   torrents: Torrent[];
   filteredTorrents: Torrent[];
@@ -113,7 +132,6 @@ interface QbitContextValue {
   syncError: string | null;
   refreshNow: () => Promise<void>;
 
-  // Navigation & UI
   activePage: ActivePage;
   setActivePage: (p: ActivePage) => void;
   theme: 'dark' | 'light';
@@ -129,7 +147,6 @@ interface QbitContextValue {
   mobileSidebarOpen: boolean;
   setMobileSidebarOpen: (v: boolean) => void;
 
-  // Filters & sorting
   statusFilter: StatusFilter;
   setStatusFilter: (f: StatusFilter) => void;
   categoryFilter: string | null;
@@ -145,7 +162,6 @@ interface QbitContextValue {
   toggleSort: (field: SortField) => void;
   resetFilters: () => void;
 
-  // Selection & Inspector
   selectedHashes: Set<string>;
   toggleSelectHash: (hash: string, multi?: boolean) => void;
   selectAllFiltered: () => void;
@@ -153,7 +169,6 @@ interface QbitContextValue {
   inspectedHash: string | null;
   setInspectedHash: (hash: string | null) => void;
 
-  // Modals
   addDialogOpen: boolean;
   setAddDialogOpen: (open: boolean) => void;
   pendingDropFiles: File[];
@@ -163,7 +178,6 @@ interface QbitContextValue {
   shortcutsOpen: boolean;
   setShortcutsOpen: (open: boolean) => void;
 
-  // Toasts
   toasts: ToastItem[];
   notify: (message: string, tone?: ToastItem['tone']) => void;
   dismissToast: (id: string) => void;
@@ -275,7 +289,18 @@ export const QbitProvider: React.FC<{ children: React.ReactNode }> = ({ children
           const updated: Record<string, SpeedPoint[]> = {};
           for (const [hash, t] of Object.entries(next.torrents)) {
             if (t.dlspeed > 0 || t.upspeed > 0 || prevMap[hash]) {
-              updated[hash] = [...(prevMap[hash] ?? []).slice(-39), { ts, dl: t.dlspeed, ul: t.upspeed }];
+              let existing = prevMap[hash];
+              if (!existing && isDemoMode && (t.dlspeed > 0 || t.upspeed > 0)) {
+                existing = Array.from({ length: 28 }, (_, idx) => {
+                  const factor = 0.72 + Math.sin(idx * 0.45) * 0.18 + Math.random() * 0.2;
+                  return {
+                    ts: ts - (28 - idx) * 1500,
+                    dl: Math.round(t.dlspeed * factor),
+                    ul: Math.round(t.upspeed * (0.75 + Math.cos(idx * 0.35) * 0.2)),
+                  };
+                });
+              }
+              updated[hash] = [...(existing ?? []).slice(-39), { ts, dl: t.dlspeed, ul: t.upspeed }];
             }
           }
           return updated;
@@ -289,13 +314,13 @@ export const QbitProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setSyncError(err instanceof Error ? err.message : 'Connection interrupted');
       }
     }
-  }, [api]);
+  }, [api, isDemoMode]);
 
   useEffect(() => {
     let cancelled = false;
     async function init() {
       ridRef.current = 0;
-      setSpeedHistory([]);
+      setSpeedHistory(isDemoMode ? generateSeedSpeedHistory(56) : []);
       setTorrentSpeedHistory({});
       if (isDemoMode) {
         const v = await mockClientRef.current.getVersion();
@@ -354,7 +379,7 @@ export const QbitProvider: React.FC<{ children: React.ReactNode }> = ({ children
       } catch (err) {
         setLoginError(
           err instanceof Error
-            ? `Cannot reach qBittorrent (${err.message}). Try Demo Mode or check your proxy/server.`
+            ? `Cannot reach qBittorrent (${err.message}). Check your server or proxy configuration.`
             : 'Connection failed.'
         );
         return false;

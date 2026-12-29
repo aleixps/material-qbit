@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { ArrowDownToLine, Lock, Sparkles, User, Sun, Moon } from 'lucide-react';
+import { ArrowDownToLine, Lock, User, Sun, Moon } from 'lucide-react';
 import { useQbit } from '../context/QbitContext';
 import { M3Button, M3IconButton } from './ui/M3';
 
 export const LoginScreen: React.FC = () => {
-  const { login, loginError, enterDemoMode, theme, toggleTheme } = useQbit();
+  const { login, loginError, theme, toggleTheme } = useQbit();
   const [username, setUsername] = useState('admin');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -89,26 +89,8 @@ export const LoginScreen: React.FC = () => {
           </M3Button>
         </form>
 
-        <div className="my-5 flex items-center gap-3">
-          <div className="h-px flex-1 bg-outline-variant" />
-          <span className="text-[11px] uppercase tracking-wider text-on-surface-variant">or</span>
-          <div className="h-px flex-1 bg-outline-variant" />
-        </div>
-
-        <M3Button
-          type="button"
-          variant="tonal"
-          size="lg"
-          onClick={enterDemoMode}
-          icon={<Sparkles className="w-4 h-4" />}
-          className="w-full"
-        >
-          Launch Interactive Demo Mode
-        </M3Button>
-
-        <p className="mt-4 text-center text-[11px] text-on-surface-variant leading-relaxed">
-          Drop-in Alternative WebUI for qBittorrent 4.x & 5.x.<br />
-          Demo mode simulates live torrents locally without touching your server.
+        <p className="mt-5 text-center text-[11px] text-on-surface-variant">
+          Alternative WebUI for qBittorrent 4.x & 5.x
         </p>
       </div>
     </div>
