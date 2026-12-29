@@ -211,7 +211,7 @@ export const TorrentList: React.FC = () => {
         <>
           <div className="hidden md:block flex-1 min-h-0 rounded-3xl bg-surface-container border border-outline-variant overflow-auto m3-elev-1">
             <table className="w-full border-collapse text-left">
-              <thead className="sticky top-0 z-10 bg-surface-low/95 backdrop-blur-sm border-b border-outline-variant">
+              <thead className="sticky top-0 z-10 bg-surface-low border-b border-outline-variant">
                 <tr>
                   <th className="w-10 pl-3.5 pr-1 py-2.5">
                     <button

@@ -256,7 +256,7 @@ export const SearchView: React.FC = () => {
               </div>
             ) : (
               <table className="w-full border-collapse text-left">
-                <thead className="sticky top-0 bg-surface-low/95 backdrop-blur-sm border-b border-outline-variant text-[11px] uppercase tracking-wider text-on-surface-variant">
+                <thead className="sticky top-0 z-10 bg-surface-low border-b border-outline-variant text-[11px] uppercase tracking-wider text-on-surface-variant">
                   <tr>
                     <th onClick={() => toggleSort('fileName')} className="px-4 py-3 cursor-pointer hover:text-on-surface">
                       <span className="inline-flex items-center gap-1">
