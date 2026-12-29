@@ -143,6 +143,7 @@ export class RealQbitClient implements QbitApi {
       body: formEncode({ username, password }),
     });
     if (!res.ok) return false;
+    if (res.status === 204) return true;
     const text = (await res.text()).trim();
     return text === 'Ok.';
   }
