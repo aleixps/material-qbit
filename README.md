@@ -53,22 +53,6 @@ Point qBittorrent's **Alternative Web UI → Files location** to the generated `
 
 ---
 
-## Local Development
-
-### Preview in Interactive Demo Mode
-```bash
-pnpm dev
-```
-Open `http://localhost:5173` and click **Launch Interactive Demo Mode**.
-
-### Develop against your live qBittorrent instance
-```bash
-VITE_QBIT_URL=http://192.168.1.10:8080 pnpm dev
-```
-Vite proxies `/api/*` directly to your qBittorrent server with cookie handling so there are no CORS issues.
-
----
-
 ## Disclaimer
 
 This is an **AI-assisted project**. While it has been tested and built against the qBittorrent WebUI API v2 specification, please review settings changes (especially Advanced Settings and file deletion actions) carefully on production instances.
