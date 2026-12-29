@@ -1,0 +1,330 @@
+@import "tailwindcss";
+
+/*
+ * Material Design 3 (Material You) Tonal Design System × Minimalist Precision
+ * Supports Light & Dark modes + 6 Material You Accent Seeds (indigo, teal, emerald, violet, amber, rose)
+ */
+
+@theme {
+  --color-surface: var(--md-surface);
+  --color-surface-dim: var(--md-surface-dim);
+  --color-surface-lowest: var(--md-surface-container-lowest);
+  --color-surface-low: var(--md-surface-container-low);
+  --color-surface-container: var(--md-surface-container);
+  --color-surface-high: var(--md-surface-container-high);
+  --color-surface-highest: var(--md-surface-container-highest);
+
+  --color-on-surface: var(--md-on-surface);
+  --color-on-surface-variant: var(--md-on-surface-variant);
+  --color-outline: var(--md-outline);
+  --color-outline-variant: var(--md-outline-variant);
+
+  --color-primary: var(--md-primary);
+  --color-on-primary: var(--md-on-primary);
+  --color-primary-container: var(--md-primary-container);
+  --color-on-primary-container: var(--md-on-primary-container);
+
+  --color-secondary-container: var(--md-secondary-container);
+  --color-on-secondary-container: var(--md-on-secondary-container);
+
+  --color-dl: var(--md-dl);
+  --color-dl-container: var(--md-dl-container);
+  --color-ul: var(--md-ul);
+  --color-ul-container: var(--md-ul-container);
+  --color-warn: var(--md-warn);
+  --color-warn-container: var(--md-warn-container);
+  --color-error: var(--md-error);
+  --color-error-container: var(--md-error-container);
+
+  --font-sans: "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+:root {
+  /* Light M3 Tonal Surfaces */
+  --md-surface: #f7f8fc;
+  --md-surface-dim: #ebedf4;
+  --md-surface-container-lowest: #ffffff;
+  --md-surface-container-low: #f2f4fa;
+  --md-surface-container: #eaeef6;
+  --md-surface-container-high: #e2e6f0;
+  --md-surface-container-highest: #d9deeb;
+
+  --md-on-surface: #14171f;
+  --md-on-surface-variant: #52596b;
+  --md-outline: #798196;
+  --md-outline-variant: rgba(20, 23, 31, 0.1);
+
+  /* Semantic Transfer Tokens (Light) */
+  --md-dl: #15803d;
+  --md-dl-container: rgba(21, 128, 61, 0.11);
+  --md-ul: #2563eb;
+  --md-ul-container: rgba(37, 99, 235, 0.11);
+  --md-warn: #b45309;
+  --md-warn-container: rgba(180, 83, 9, 0.12);
+  --md-error: #dc2626;
+  --md-error-container: rgba(220, 38, 38, 0.11);
+
+  /* Default Indigo Seed (Light) */
+  --md-primary: #4355e8;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #e0e5ff;
+  --md-on-primary-container: #142278;
+  --md-secondary-container: #e5e8f5;
+  --md-on-secondary-container: #222940;
+
+  --md-elevation-1: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.06);
+  --md-elevation-2: 0 4px 12px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.05);
+  --md-elevation-3: 0 12px 32px rgba(15, 23, 42, 0.12), 0 4px 10px rgba(15, 23, 42, 0.06);
+}
+
+.dark {
+  /* Dark M3 Tonal Surfaces — Crisp obsidian-slate tonal hierarchy */
+  --md-surface: #0f1117;
+  --md-surface-dim: #0b0d12;
+  --md-surface-container-lowest: #0a0c11;
+  --md-surface-container-low: #141720;
+  --md-surface-container: #191d28;
+  --md-surface-container-high: #202533;
+  --md-surface-container-highest: #282e3f;
+
+  --md-on-surface: #e8ecf5;
+  --md-on-surface-variant: #9aa3b8;
+  --md-outline: #646d82;
+  --md-outline-variant: rgba(232, 236, 245, 0.085);
+
+  /* Semantic Transfer Tokens (Dark) */
+  --md-dl: #4ade80;
+  --md-dl-container: rgba(74, 222, 128, 0.13);
+  --md-ul: #60a5fa;
+  --md-ul-container: rgba(96, 165, 250, 0.14);
+  --md-warn: #fbbf24;
+  --md-warn-container: rgba(251, 191, 36, 0.14);
+  --md-error: #f87171;
+  --md-error-container: rgba(248, 113, 113, 0.14);
+
+  /* Default Indigo Seed (Dark) */
+  --md-primary: #a6b7ff;
+  --md-on-primary: #0f1d69;
+  --md-primary-container: #28367f;
+  --md-on-primary-container: #e0e5ff;
+  --md-secondary-container: #252b3f;
+  --md-on-secondary-container: #dce2f9;
+
+  --md-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --md-elevation-2: 0 6px 18px rgba(0, 0, 0, 0.36), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --md-elevation-3: 0 18px 44px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+
+/* Material You Accent Seeds */
+[data-accent="teal"] {
+  --md-primary: #0f766e;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #ccfbf1;
+  --md-on-primary-container: #0c3d38;
+}
+.dark[data-accent="teal"] {
+  --md-primary: #5eead4;
+  --md-on-primary: #042f2e;
+  --md-primary-container: #134e4a;
+  --md-on-primary-container: #ccfbf1;
+  --md-surface: #0e1314;
+  --md-surface-container-low: #13191b;
+  --md-surface-container: #182022;
+  --md-surface-container-high: #1f292c;
+  --md-surface-container-highest: #273438;
+}
+
+[data-accent="emerald"] {
+  --md-primary: #15803d;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #dcfce7;
+  --md-on-primary-container: #0c3d1e;
+}
+.dark[data-accent="emerald"] {
+  --md-primary: #6ee7b7;
+  --md-on-primary: #052e16;
+  --md-primary-container: #14532d;
+  --md-on-primary-container: #dcfce7;
+  --md-surface: #0e1310;
+  --md-surface-container-low: #131916;
+  --md-surface-container: #18201c;
+  --md-surface-container-high: #1f2924;
+  --md-surface-container-highest: #27342d;
+}
+
+[data-accent="violet"] {
+  --md-primary: #6d28d9;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #ede9fe;
+  --md-on-primary-container: #2e1065;
+}
+.dark[data-accent="violet"] {
+  --md-primary: #c4b5fd;
+  --md-on-primary: #2e1065;
+  --md-primary-container: #4c1d95;
+  --md-on-primary-container: #ede9fe;
+  --md-surface: #111017;
+  --md-surface-container-low: #16151f;
+  --md-surface-container: #1c1a27;
+  --md-surface-container-high: #242233;
+  --md-surface-container-highest: #2d2a3f;
+}
+
+[data-accent="amber"] {
+  --md-primary: #b45309;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #fef3c7;
+  --md-on-primary-container: #451a03;
+}
+.dark[data-accent="amber"] {
+  --md-primary: #fcd34d;
+  --md-on-primary: #451a03;
+  --md-primary-container: #633508;
+  --md-on-primary-container: #fef3c7;
+  --md-surface: #13110e;
+  --md-surface-container-low: #191613;
+  --md-surface-container: #201c18;
+  --md-surface-container-high: #29241f;
+  --md-surface-container-highest: #332d26;
+}
+
+[data-accent="rose"] {
+  --md-primary: #be123c;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #ffe4e6;
+  --md-on-primary-container: #4c0519;
+}
+.dark[data-accent="rose"] {
+  --md-primary: #fda4af;
+  --md-on-primary: #4c0519;
+  --md-primary-container: #73142e;
+  --md-on-primary-container: #ffe4e6;
+  --md-surface: #141012;
+  --md-surface-container-low: #1a1417;
+  --md-surface-container: #221a1e;
+  --md-surface-container-high: #2b2126;
+  --md-surface-container-highest: #35292f;
+}
+
+@layer base {
+  * {
+    border-color: var(--md-outline-variant);
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--md-surface);
+    color: var(--md-on-surface);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow: hidden;
+  }
+}
+
+/* Tabular numbers for live speeds, sizes, ratios, and ETAs */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Material 3 State Layer utilities */
+.m3-state {
+  position: relative;
+  overflow: hidden;
+  transition: background-color 160ms var(--ease-standard),
+    box-shadow 160ms var(--ease-standard),
+    transform 120ms var(--ease-standard),
+    color 160ms var(--ease-standard),
+    border-color 160ms var(--ease-standard);
+}
+
+.m3-state:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.m3-elev-1 {
+  box-shadow: var(--md-elevation-1);
+}
+.m3-elev-2 {
+  box-shadow: var(--md-elevation-2);
+}
+.m3-elev-3 {
+  box-shadow: var(--md-elevation-3);
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(128, 138, 160, 0.25);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(128, 138, 160, 0.45);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+/* Animations */
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0.7;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeScaleIn {
+  from {
+    transform: scale(0.96) translateY(4px);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-drawer-in {
+  animation: slideInRight 240ms var(--ease-emphasized) forwards;
+}
+
+.animate-dialog-in {
+  animation: fadeScaleIn 180ms var(--ease-emphasized) forwards;
+}
+
+.animate-slide-up {
+  animation: slideUp 200ms var(--ease-emphasized) forwards;
+}
