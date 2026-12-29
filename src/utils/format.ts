@@ -1,10 +1,10 @@
 import type { Torrent, TorrentFile, TorrentState, StatusFilter } from '../types/qbit';
 
 export function formatBytes(bytes: number, decimals = 2): string {
-  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+  if (!Number.isFinite(bytes) || bytes < 1) return '0 B';
   const k = 1024;
   const sizes = ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB'];
-  const i = Math.min(Math.floor(Math.log(bytes) / Math.log(k)), sizes.length - 1);
+  const i = Math.max(0, Math.min(Math.floor(Math.log(bytes) / Math.log(k)), sizes.length - 1));
   const val = bytes / Math.pow(k, i);
   const d = i === 0 ? 0 : val >= 100 ? 1 : decimals;
   return `${val.toFixed(d)} ${sizes[i]}`;

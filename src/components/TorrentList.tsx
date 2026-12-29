@@ -313,7 +313,7 @@ export const TorrentList: React.FC = () => {
                           <span className="text-on-surface font-medium">
                             {(t.progress * 100).toFixed(t.progress >= 1 ? 0 : 1)}%
                           </span>
-                          {t.amount_left > 0 && (
+                          {t.progress < 1 && t.amount_left >= 1 && (
                             <span className="text-on-surface-variant text-[10px]">
                               {formatBytes(t.amount_left, 1)} left
                             </span>

@@ -2,6 +2,23 @@
 
 A modern, minimalist **Material Design 3 (Material You)** drop-in Alternative WebUI for **qBittorrent 4.x & 5.x**.
 
+> **Note:** This is an **AI-assisted project**, designed and built collaboratively with AI tooling.
+
+---
+
+## Screenshots
+
+### Dark Mode (Indigo Accent)
+![Material qBit Dark Mode](docs/screenshots/main.png)
+
+### Light Mode (Amber Accent)
+![Material qBit Light Mode](docs/screenshots/main-light.png)
+
+### Slide-Over Torrent Inspector
+![Material qBit Torrent Inspector](docs/screenshots/detail.png)
+
+---
+
 ## Highlights
 
 - **Material Design 3 × Minimalist Precision**: Tonal surface hierarchy, smooth emphasized motion, pill controls, Dark & Light modes, and 6 live Material You accent seeds (`Indigo`, `Teal`, `Emerald`, `Violet`, `Amber`, `Rose`).
@@ -49,3 +66,9 @@ Open `http://localhost:5173` and click **Launch Interactive Demo Mode**.
 VITE_QBIT_URL=http://192.168.1.10:8080 pnpm dev
 ```
 Vite proxies `/api/*` directly to your qBittorrent server with cookie handling so there are no CORS issues.
+
+---
+
+## Disclaimer
+
+This is an **AI-assisted project**. While it has been tested and built against the qBittorrent WebUI API v2 specification, please review settings changes (especially Advanced Settings and file deletion actions) carefully on production instances.
