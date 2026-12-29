@@ -14,7 +14,17 @@ import {
 import type { AppPreferences } from '../types/qbit';
 import { M3Switch } from './ui/M3';
 
-type FieldKind = 'boolean' | 'text' | 'password' | 'number' | 'float' | 'textarea' | 'select';
+const KiB = 1024;
+
+type FieldKind =
+  | 'boolean'
+  | 'text'
+  | 'password'
+  | 'number'
+  | 'float'
+  | 'kib'
+  | 'textarea'
+  | 'select';
 
 interface SelectOption {
   value: string | number;
@@ -42,41 +52,7 @@ interface SettingSectionDef {
   fields: SettingFieldDef[];
 }
 
-export const BASIC_SETTING_KEYS = new Set<string>([
-  'save_path',
-  'temp_path_enabled',
-  'temp_path',
-  'auto_tmm_enabled',
-  'incomplete_files_ext',
-  'preallocate_all',
-  'dl_limit',
-  'up_limit',
-  'alt_dl_limit',
-  'alt_up_limit',
-  'limit_utp_rate',
-  'listen_port',
-  'max_connec',
-  'max_connec_per_torrent',
-  'max_uploads',
-  'max_uploads_per_torrent',
-  'upnp',
-  'dht',
-  'pex',
-  'anonymous_mode',
-  'queueing_enabled',
-  'max_active_downloads',
-  'max_active_uploads',
-  'max_active_torrents',
-  'max_ratio_enabled',
-  'max_ratio',
-  'web_ui_port',
-  'web_ui_username',
-  'alternative_webui_enabled',
-  'alternative_webui_path',
-  'bypass_local_auth',
-]);
-
-function buildAdvancedSections(
+function buildAllSections(
   netInterfaces: Array<{ name: string; value: string }>
 ): SettingSectionDef[] {
   const ifaceOptions: SelectOption[] =
@@ -87,10 +63,75 @@ function buildAdvancedSections(
   return [
     {
       id: 'downloads',
-      title: 'Downloads, Automation & Email',
-      subtitle: 'Content layout, Auto TMM rules, external scripts, file exclusions, and SMTP alerts',
+      title: 'Downloads, Storage & Automation',
+      subtitle: 'Paths, Auto TMM, content layout, exclusions, external scripts, and SMTP notifications',
       icon: <HardDrive className="w-4 h-4" />,
       fields: [
+        {
+          key: 'save_path',
+          label: 'Default Save Path',
+          desc: 'Where finished torrents are stored',
+          kind: 'text',
+          placeholder: '/downloads',
+        },
+        {
+          key: 'temp_path_enabled',
+          label: 'Keep Incomplete Torrents in Separate Folder',
+          desc: 'Move files to save path only after completion',
+          kind: 'boolean',
+        },
+        {
+          key: 'temp_path',
+          label: 'Incomplete Torrents Path',
+          desc: 'Temporary staging folder',
+          kind: 'text',
+          showWhen: (d) => Boolean(d.temp_path_enabled),
+        },
+        {
+          key: 'auto_tmm_enabled',
+          label: 'Automatic Torrent Management by Default',
+          desc: 'Route new torrents into category folders automatically',
+          kind: 'boolean',
+        },
+        {
+          key: 'use_subcategories',
+          label: 'Enable Subcategories',
+          desc: 'Allow nested category hierarchies (e.g. Media/Movies)',
+          kind: 'boolean',
+        },
+        {
+          key: 'use_category_paths_in_manual_mode',
+          label: 'Use Category Paths in Manual Mode',
+          kind: 'boolean',
+        },
+        {
+          key: 'torrent_changed_tmm_enabled',
+          label: 'Relocate Torrent When Category Changes',
+          desc: 'Auto TMM action when assigning a different category',
+          kind: 'boolean',
+        },
+        {
+          key: 'save_path_changed_tmm_enabled',
+          label: 'Relocate Affected Torrents When Default Save Path Changes',
+          kind: 'boolean',
+        },
+        {
+          key: 'category_changed_tmm_enabled',
+          label: 'Relocate Affected Torrents When Category Save Path Changes',
+          kind: 'boolean',
+        },
+        {
+          key: 'incomplete_files_ext',
+          label: 'Append .!qB Extension to Incomplete Files',
+          desc: 'Helps media servers ignore partially downloaded files',
+          kind: 'boolean',
+        },
+        {
+          key: 'preallocate_all',
+          label: 'Pre-allocate Disk Space for All Files',
+          desc: 'Reduces fragmentation on spinning disks',
+          kind: 'boolean',
+        },
         {
           key: 'content_layout',
           label: 'Torrent Content Layout',
@@ -104,17 +145,22 @@ function buildAdvancedSections(
         },
         {
           key: 'add_stopped_enabled',
-          label: 'Do not start downloads automatically (v5+)',
+          label: 'Do Not Start Downloads Automatically (v5+)',
           desc: 'Add new torrents in stopped state',
           kind: 'boolean',
           showWhen: (d) => 'add_stopped_enabled' in d || !('start_paused_enabled' in d),
         },
         {
           key: 'start_paused_enabled',
-          label: 'Do not start downloads automatically (v4.x)',
+          label: 'Do Not Start Downloads Automatically (v4.x)',
           desc: 'Add new torrents in paused state',
           kind: 'boolean',
           showWhen: (d) => 'start_paused_enabled' in d,
+        },
+        {
+          key: 'add_to_top_of_queue',
+          label: 'Add New Torrents to Top of Queue',
+          kind: 'boolean',
         },
         {
           key: 'torrent_stop_condition',
@@ -136,22 +182,6 @@ function buildAdvancedSections(
             { value: 1, label: 'If added' },
             { value: 2, label: 'Always' },
           ],
-        },
-        {
-          key: 'torrent_changed_tmm_enabled',
-          label: 'Relocate Torrent When Category Changes',
-          desc: 'Auto TMM action when assigning a different category',
-          kind: 'boolean',
-        },
-        {
-          key: 'save_path_changed_tmm_enabled',
-          label: 'Relocate Affected Torrents When Default Save Path Changes',
-          kind: 'boolean',
-        },
-        {
-          key: 'category_changed_tmm_enabled',
-          label: 'Relocate Affected Torrents When Category Save Path Changes',
-          kind: 'boolean',
         },
         {
           key: 'export_dir',
@@ -249,15 +279,122 @@ function buildAdvancedSections(
           key: 'mail_notification_password',
           label: 'SMTP Password',
           kind: 'password',
+          placeholder: 'Leave blank to keep current',
           showWhen: (d) =>
             Boolean(d.mail_notification_enabled) && Boolean(d.mail_notification_auth_enabled),
         },
       ],
     },
     {
+      id: 'speed',
+      title: 'Speed Limits & Scheduler',
+      subtitle: 'Global & alternative rate limits, protocol rate rules, and schedule windows',
+      icon: <Gauge className="w-4 h-4" />,
+      fields: [
+        {
+          key: 'dl_limit',
+          label: 'Global Download Rate Limit (0 = ∞)',
+          unit: 'KiB/s',
+          kind: 'kib',
+          min: 0,
+        },
+        {
+          key: 'up_limit',
+          label: 'Global Upload Rate Limit (0 = ∞)',
+          unit: 'KiB/s',
+          kind: 'kib',
+          min: 0,
+        },
+        {
+          key: 'alt_dl_limit',
+          label: 'Alternative (Turtle) Download Rate Limit',
+          unit: 'KiB/s',
+          kind: 'kib',
+          min: 0,
+        },
+        {
+          key: 'alt_up_limit',
+          label: 'Alternative (Turtle) Upload Rate Limit',
+          unit: 'KiB/s',
+          kind: 'kib',
+          min: 0,
+        },
+        {
+          key: 'limit_utp_rate',
+          label: 'Apply Rate Limit to µTP Protocol',
+          desc: 'Enforce global rate limits over UDP/µTP peers',
+          kind: 'boolean',
+        },
+        {
+          key: 'limit_tcp_overhead',
+          label: 'Apply Rate Limit to Transport Overhead',
+          desc: 'Include TCP/IP protocol overhead in rate calculations',
+          kind: 'boolean',
+        },
+        {
+          key: 'limit_lan_peers',
+          label: 'Apply Rate Limit to Peers on LAN',
+          desc: 'Disable to allow full gigabit speeds on local network peers',
+          kind: 'boolean',
+        },
+        {
+          key: 'scheduler_enabled',
+          label: 'Schedule Use of Alternative Rate Limits',
+          desc: 'Automatically activate Turtle mode on a recurring schedule',
+          kind: 'boolean',
+        },
+        {
+          key: 'schedule_from_hour',
+          label: 'Schedule Start Hour (0–23)',
+          kind: 'number',
+          min: 0,
+          showWhen: (d) => Boolean(d.scheduler_enabled),
+        },
+        {
+          key: 'schedule_from_min',
+          label: 'Schedule Start Minute (0–59)',
+          kind: 'number',
+          min: 0,
+          showWhen: (d) => Boolean(d.scheduler_enabled),
+        },
+        {
+          key: 'schedule_to_hour',
+          label: 'Schedule End Hour (0–23)',
+          kind: 'number',
+          min: 0,
+          showWhen: (d) => Boolean(d.scheduler_enabled),
+        },
+        {
+          key: 'schedule_to_min',
+          label: 'Schedule End Minute (0–59)',
+          kind: 'number',
+          min: 0,
+          showWhen: (d) => Boolean(d.scheduler_enabled),
+        },
+        {
+          key: 'scheduler_days',
+          label: 'Schedule Days',
+          kind: 'select',
+          showWhen: (d) => Boolean(d.scheduler_enabled),
+          options: [
+            { value: 0, label: 'Every day' },
+            { value: 1, label: 'Every weekday' },
+            { value: 2, label: 'Every weekend' },
+            { value: 3, label: 'Every Monday' },
+            { value: 4, label: 'Every Tuesday' },
+            { value: 5, label: 'Every Wednesday' },
+            { value: 6, label: 'Every Thursday' },
+            { value: 7, label: 'Every Friday' },
+            { value: 8, label: 'Every Saturday' },
+            { value: 9, label: 'Every Sunday' },
+          ],
+        },
+      ],
+    },
+    {
       id: 'connection',
-      title: 'Connection, Proxy & IP Filtering',
-      subtitle: 'Peer protocol, SOCKS/HTTP proxy routing, and IP blocklists',
+      title: 'Connection, Proxy, I2P & IP Filtering',
+      subtitle: 'Listening port, connection limits, SOCKS/HTTP proxy, I2P, and IP blocklists',
       icon: <Network className="w-4 h-4" />,
       fields: [
         {
@@ -271,9 +408,40 @@ function buildAdvancedSections(
           ],
         },
         {
+          key: 'listen_port',
+          label: 'Port Used for Incoming Connections',
+          kind: 'number',
+          min: 1,
+        },
+        {
           key: 'random_port',
           label: 'Use Different Port on Each Startup',
           kind: 'boolean',
+        },
+        {
+          key: 'upnp',
+          label: 'Use UPnP / NAT-PMP Port Forwarding from Router',
+          kind: 'boolean',
+        },
+        {
+          key: 'max_connec',
+          label: 'Global Maximum Number of Connections',
+          kind: 'number',
+        },
+        {
+          key: 'max_connec_per_torrent',
+          label: 'Maximum Number of Connections per Torrent',
+          kind: 'number',
+        },
+        {
+          key: 'max_uploads',
+          label: 'Global Maximum Number of Upload Slots',
+          kind: 'number',
+        },
+        {
+          key: 'max_uploads_per_torrent',
+          label: 'Maximum Number of Upload Slots per Torrent',
+          kind: 'number',
         },
         {
           key: 'proxy_type',
@@ -355,6 +523,29 @@ function buildAdvancedSections(
           showWhen: (d) => d.proxy_type !== 'None' && d.proxy_type !== -1 && d.proxy_type !== 0,
         },
         {
+          key: 'i2p_enabled',
+          label: 'Enable I2P (Experimental)',
+          kind: 'boolean',
+        },
+        {
+          key: 'i2p_address',
+          label: 'I2P SAM Host',
+          kind: 'text',
+          showWhen: (d) => Boolean(d.i2p_enabled),
+        },
+        {
+          key: 'i2p_port',
+          label: 'I2P SAM Port',
+          kind: 'number',
+          showWhen: (d) => Boolean(d.i2p_enabled),
+        },
+        {
+          key: 'i2p_mixed_mode',
+          label: 'I2P Mixed Mode',
+          kind: 'boolean',
+          showWhen: (d) => Boolean(d.i2p_enabled),
+        },
+        {
           key: 'ip_filter_enabled',
           label: 'Enable IP Filter (.dat, .p2p, .p2b)',
           kind: 'boolean',
@@ -380,83 +571,23 @@ function buildAdvancedSections(
       ],
     },
     {
-      id: 'speed',
-      title: 'Speed & Rate Limit Scheduler',
-      subtitle: 'Schedule alternative speed windows and rate-limit overhead behavior',
-      icon: <Gauge className="w-4 h-4" />,
-      fields: [
-        {
-          key: 'limit_tcp_overhead',
-          label: 'Apply Rate Limit to Transport Overhead',
-          desc: 'Include TCP/IP protocol overhead in rate calculations',
-          kind: 'boolean',
-        },
-        {
-          key: 'limit_lan_peers',
-          label: 'Apply Rate Limit to Peers on LAN',
-          desc: 'Disable to allow full gigabit speeds on local network peers',
-          kind: 'boolean',
-        },
-        {
-          key: 'scheduler_enabled',
-          label: 'Schedule Use of Alternative Rate Limits',
-          desc: 'Automatically activate Turtle mode on a recurring schedule',
-          kind: 'boolean',
-        },
-        {
-          key: 'schedule_from_hour',
-          label: 'Schedule Start Hour (0–23)',
-          kind: 'number',
-          min: 0,
-          showWhen: (d) => Boolean(d.scheduler_enabled),
-        },
-        {
-          key: 'schedule_from_min',
-          label: 'Schedule Start Minute (0–59)',
-          kind: 'number',
-          min: 0,
-          showWhen: (d) => Boolean(d.scheduler_enabled),
-        },
-        {
-          key: 'schedule_to_hour',
-          label: 'Schedule End Hour (0–23)',
-          kind: 'number',
-          min: 0,
-          showWhen: (d) => Boolean(d.scheduler_enabled),
-        },
-        {
-          key: 'schedule_to_min',
-          label: 'Schedule End Minute (0–59)',
-          kind: 'number',
-          min: 0,
-          showWhen: (d) => Boolean(d.scheduler_enabled),
-        },
-        {
-          key: 'scheduler_days',
-          label: 'Schedule Days',
-          kind: 'select',
-          showWhen: (d) => Boolean(d.scheduler_enabled),
-          options: [
-            { value: 0, label: 'Every day' },
-            { value: 1, label: 'Every weekday' },
-            { value: 2, label: 'Every weekend' },
-            { value: 3, label: 'Every Monday' },
-            { value: 4, label: 'Every Tuesday' },
-            { value: 5, label: 'Every Wednesday' },
-            { value: 6, label: 'Every Thursday' },
-            { value: 7, label: 'Every Friday' },
-            { value: 8, label: 'Every Saturday' },
-            { value: 9, label: 'Every Sunday' },
-          ],
-        },
-      ],
-    },
-    {
       id: 'bittorrent',
-      title: 'BitTorrent, Seeding & Auto-Trackers',
-      subtitle: 'Encryption, LSD, slow-torrent queueing thresholds, seeding limits, and default trackers',
+      title: 'BitTorrent, Privacy, Queueing & Seeding',
+      subtitle: 'DHT/PeX/LSD, encryption, anonymous mode, queue limits, seeding ratios, and default trackers',
       icon: <Shield className="w-4 h-4" />,
       fields: [
+        {
+          key: 'dht',
+          label: 'Enable DHT (Decentralized Network)',
+          desc: 'Find more peers without relying solely on trackers',
+          kind: 'boolean',
+        },
+        {
+          key: 'pex',
+          label: 'Enable Peer Exchange (PeX)',
+          desc: 'Share peer lists directly with connected peers',
+          kind: 'boolean',
+        },
         {
           key: 'lsd',
           label: 'Enable Local Peer Discovery (LSD)',
@@ -474,36 +605,80 @@ function buildAdvancedSections(
           ],
         },
         {
+          key: 'anonymous_mode',
+          label: 'Enable Anonymous Mode',
+          desc: 'Avoid sending client fingerprint and user-agent',
+          kind: 'boolean',
+        },
+        {
           key: 'max_active_checking_torrents',
           label: 'Max Active Checking Torrents',
           kind: 'number',
           min: 1,
         },
         {
+          key: 'queueing_enabled',
+          label: 'Enable Torrent Queueing',
+          desc: 'Limit active simultaneous downloads and uploads',
+          kind: 'boolean',
+        },
+        {
+          key: 'max_active_downloads',
+          label: 'Maximum Active Downloads',
+          kind: 'number',
+          showWhen: (d) => Boolean(d.queueing_enabled),
+        },
+        {
+          key: 'max_active_uploads',
+          label: 'Maximum Active Uploads',
+          kind: 'number',
+          showWhen: (d) => Boolean(d.queueing_enabled),
+        },
+        {
+          key: 'max_active_torrents',
+          label: 'Maximum Active Torrents',
+          kind: 'number',
+          showWhen: (d) => Boolean(d.queueing_enabled),
+        },
+        {
           key: 'dont_count_slow_torrents',
           label: 'Do Not Count Slow Torrents in Queueing Limits',
           kind: 'boolean',
+          showWhen: (d) => Boolean(d.queueing_enabled),
         },
         {
           key: 'slow_torrent_dl_rate_threshold',
           label: 'Slow Torrent Download Rate Threshold',
           unit: 'KiB/s',
           kind: 'number',
-          showWhen: (d) => Boolean(d.dont_count_slow_torrents),
+          showWhen: (d) => Boolean(d.queueing_enabled) && Boolean(d.dont_count_slow_torrents),
         },
         {
           key: 'slow_torrent_ul_rate_threshold',
           label: 'Slow Torrent Upload Rate Threshold',
           unit: 'KiB/s',
           kind: 'number',
-          showWhen: (d) => Boolean(d.dont_count_slow_torrents),
+          showWhen: (d) => Boolean(d.queueing_enabled) && Boolean(d.dont_count_slow_torrents),
         },
         {
           key: 'slow_torrent_inactive_timer',
           label: 'Torrent Inactivity Timer',
           unit: 'seconds',
           kind: 'number',
-          showWhen: (d) => Boolean(d.dont_count_slow_torrents),
+          showWhen: (d) => Boolean(d.queueing_enabled) && Boolean(d.dont_count_slow_torrents),
+        },
+        {
+          key: 'max_ratio_enabled',
+          label: 'Stop Seeding When Ratio Reaches Limit',
+          kind: 'boolean',
+        },
+        {
+          key: 'max_ratio',
+          label: 'Max Share Ratio',
+          kind: 'float',
+          step: 0.1,
+          min: 0,
+          showWhen: (d) => Boolean(d.max_ratio_enabled),
         },
         {
           key: 'max_seeding_time_enabled',
@@ -556,10 +731,22 @@ function buildAdvancedSections(
     },
     {
       id: 'webui',
-      title: 'WebUI Security, HTTPS & Dynamic DNS',
-      subtitle: 'Binding address, TLS certificates, CSRF/reverse proxy headers, auth bans, and DynDNS',
+      title: 'WebUI, Authentication, HTTPS & Dynamic DNS',
+      subtitle: 'Credentials (username & password), port, alternative UI, TLS certs, security headers, and DynDNS',
       icon: <Globe className="w-4 h-4" />,
       fields: [
+        {
+          key: 'web_ui_username',
+          label: 'WebUI Username',
+          kind: 'text',
+        },
+        {
+          key: 'web_ui_password',
+          label: 'Change WebUI Password',
+          desc: 'Write-only (qBittorrent never exposes the current password). Leave blank to keep existing password.',
+          kind: 'password',
+          placeholder: 'Enter new password…',
+        },
         {
           key: 'web_ui_address',
           label: 'WebUI IP Address',
@@ -567,10 +754,51 @@ function buildAdvancedSections(
           kind: 'text',
         },
         {
+          key: 'web_ui_port',
+          label: 'WebUI Port',
+          kind: 'number',
+          min: 1,
+        },
+        {
+          key: 'web_ui_upnp',
+          label: 'Use UPnP / NAT-PMP to Forward WebUI Port',
+          kind: 'boolean',
+        },
+        {
           key: 'web_ui_domain_list',
           label: 'Allowed Server Domains',
           desc: 'Comma-separated list or * for all',
           kind: 'text',
+        },
+        {
+          key: 'alternative_webui_enabled',
+          label: 'Use Alternative WebUI',
+          desc: 'Serve Material qBit from the folder below',
+          kind: 'boolean',
+        },
+        {
+          key: 'alternative_webui_path',
+          label: 'Alternative WebUI Files Location',
+          desc: 'Directory containing the public/ folder',
+          kind: 'text',
+          showWhen: (d) => Boolean(d.alternative_webui_enabled),
+        },
+        {
+          key: 'bypass_local_auth',
+          label: 'Bypass Authentication for Clients on Localhost',
+          kind: 'boolean',
+        },
+        {
+          key: 'bypass_auth_subnet_whitelist_enabled',
+          label: 'Bypass Authentication for Clients in Whitelisted IP Subnets',
+          kind: 'boolean',
+        },
+        {
+          key: 'bypass_auth_subnet_whitelist',
+          label: 'Whitelisted IP Subnets (CIDR, one per line)',
+          kind: 'textarea',
+          placeholder: '192.168.1.0/24\n10.0.0.0/8',
+          showWhen: (d) => Boolean(d.bypass_auth_subnet_whitelist_enabled),
         },
         {
           key: 'use_https',
@@ -588,18 +816,6 @@ function buildAdvancedSections(
           label: 'TLS Private Key Path (.key)',
           kind: 'text',
           showWhen: (d) => Boolean(d.use_https),
-        },
-        {
-          key: 'bypass_auth_subnet_whitelist_enabled',
-          label: 'Bypass Authentication for Clients in Whitelisted IP Subnets',
-          kind: 'boolean',
-        },
-        {
-          key: 'bypass_auth_subnet_whitelist',
-          label: 'Whitelisted IP Subnets (CIDR, one per line)',
-          kind: 'textarea',
-          placeholder: '192.168.1.0/24\n10.0.0.0/8',
-          showWhen: (d) => Boolean(d.bypass_auth_subnet_whitelist_enabled),
         },
         {
           key: 'web_ui_max_auth_fail_count',
@@ -743,8 +959,8 @@ function buildAdvancedSections(
     },
     {
       id: 'engine',
-      title: 'qBittorrent Engine & libtorrent Advanced',
-      subtitle: 'VPN network interface binding, disk I/O cache/threads, buffers, trackers, and protocol tuning',
+      title: 'qBittorrent Engine, Logging & libtorrent',
+      subtitle: 'VPN network interface binding, logging, disk I/O cache/threads, buffers, trackers, and protocol tuning',
       icon: <Cpu className="w-4 h-4" />,
       fields: [
         {
@@ -783,6 +999,12 @@ function buildAdvancedSections(
           kind: 'number',
         },
         {
+          key: 'refresh_interval',
+          label: 'Server Transfer Refresh Interval',
+          unit: 'ms',
+          kind: 'number',
+        },
+        {
           key: 'recheck_completed_torrents',
           label: 'Recheck Torrents on Completion',
           kind: 'boolean',
@@ -796,6 +1018,42 @@ function buildAdvancedSections(
           key: 'reannounce_when_address_changed',
           label: 'Reannounce to All Trackers When IP or Port Changed',
           kind: 'boolean',
+        },
+        {
+          key: 'file_log_enabled',
+          label: 'Save Execution Log to File',
+          kind: 'boolean',
+        },
+        {
+          key: 'file_log_path',
+          label: 'Execution Log File Directory',
+          kind: 'text',
+          showWhen: (d) => Boolean(d.file_log_enabled),
+        },
+        {
+          key: 'file_log_backup_enabled',
+          label: 'Backup Log File After Reaching Size Limit',
+          kind: 'boolean',
+          showWhen: (d) => Boolean(d.file_log_enabled),
+        },
+        {
+          key: 'file_log_max_size',
+          label: 'Max Log File Size',
+          unit: 'KiB',
+          kind: 'number',
+          showWhen: (d) => Boolean(d.file_log_enabled) && Boolean(d.file_log_backup_enabled),
+        },
+        {
+          key: 'file_log_delete_old',
+          label: 'Delete Backup Logs Older Than Age Limit',
+          kind: 'boolean',
+          showWhen: (d) => Boolean(d.file_log_enabled),
+        },
+        {
+          key: 'file_log_age',
+          label: 'Backup Log Retention Age',
+          kind: 'number',
+          showWhen: (d) => Boolean(d.file_log_enabled) && Boolean(d.file_log_delete_old),
         },
         {
           key: 'async_io_threads',
@@ -987,6 +1245,12 @@ function buildAdvancedSections(
           showWhen: (d) => Boolean(d.enable_embedded_tracker),
         },
         {
+          key: 'embedded_tracker_port_forwarding',
+          label: 'Enable Port Forwarding for Embedded Tracker',
+          kind: 'boolean',
+          showWhen: (d) => Boolean(d.enable_embedded_tracker),
+        },
+        {
           key: 'upload_slots_behavior',
           label: 'Upload Slots Behavior',
           kind: 'select',
@@ -1074,7 +1338,7 @@ function humanizeKey(key: string): string {
   return key
     .replace(/_/g, ' ')
     .replace(/\b\w/g, (c) => c.toUpperCase())
-    .replace(/\b(Ip|Ips|Url|Ssl|Tls|Http|Https|Dns|Smtp|Rss|Utp|Tcp|Io|Tmm|Dht|Pex|Lsd|Ui|Idn|Ssrf)\b/g, (m) =>
+    .replace(/\b(Ip|Ips|Url|Ssl|Tls|Http|Https|Dns|Smtp|Rss|Utp|Tcp|Io|Tmm|Dht|Pex|Lsd|Ui|Idn|Ssrf|I2p)\b/g, (m) =>
       m.toUpperCase()
     );
 }
@@ -1088,10 +1352,10 @@ export const AdvancedSettings: React.FC<{
   const [query, setQuery] = useState('');
   const [activeCat, setActiveCat] = useState<string>('all');
 
-  const sections = useMemo(() => buildAdvancedSections(netInterfaces), [netInterfaces]);
+  const sections = useMemo(() => buildAllSections(netInterfaces), [netInterfaces]);
 
   const extraKeys = useMemo(() => {
-    const known = new Set<string>(BASIC_SETTING_KEYS);
+    const known = new Set<string>(['web_ui_password_pbkdf2']);
     for (const s of sections) {
       for (const f of s.fields) known.add(f.key);
     }
@@ -1134,7 +1398,7 @@ export const AdvancedSettings: React.FC<{
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search all qBittorrent settings (e.g. interface, proxy, disk, rss, ssl, ratio, bdecode)…"
+            placeholder="Search all qBittorrent settings (e.g. password, interface, proxy, disk, rss, ssl, ratio, i2p)…"
             className="w-full h-10 pl-10 pr-9 rounded-full bg-surface-low border border-outline-variant text-xs text-on-surface placeholder:text-on-surface-variant/70 focus:outline-none focus:border-primary"
           />
           {query && (
@@ -1327,6 +1591,25 @@ const AdvancedFieldRow: React.FC<{
     );
   }
 
+  if (field.kind === 'kib') {
+    const kibVal = typeof value === 'number' ? Math.round(value / KiB) : 0;
+    return (
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-5 py-3">
+        {labelBlock}
+        <input
+          type="number"
+          min={field.min ?? 0}
+          value={kibVal}
+          onChange={(e) => {
+            const parsed = parseInt(e.target.value, 10);
+            onChange(Number.isFinite(parsed) ? Math.max(0, parsed) * KiB : 0);
+          }}
+          className="w-full sm:w-44 h-9 px-3 rounded-xl bg-surface-low border border-outline-variant text-xs font-mono tabular-nums text-on-surface focus:outline-none focus:border-primary shrink-0"
+        />
+      </div>
+    );
+  }
+
   if (field.kind === 'number' || field.kind === 'float') {
     return (
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-5 py-3">
@@ -1352,6 +1635,7 @@ const AdvancedFieldRow: React.FC<{
       {labelBlock}
       <input
         type={field.kind === 'password' ? 'password' : 'text'}
+        autoComplete={field.kind === 'password' ? 'new-password' : 'off'}
         value={typeof value === 'string' ? value : value == null ? '' : String(value)}
         placeholder={field.placeholder}
         onChange={(e) => onChange(e.target.value)}

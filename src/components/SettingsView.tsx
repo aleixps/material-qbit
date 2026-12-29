@@ -17,6 +17,7 @@ import { AdvancedSettings } from './AdvancedSettings';
 import { M3Button, M3Switch } from './ui/M3';
 
 const KiB = 1024;
+const WRITE_ONLY_KEYS = new Set(['web_ui_password']);
 
 export const SettingsView: React.FC = () => {
   const { api, notify, refreshNow } = useQbit();
@@ -37,8 +38,9 @@ export const SettingsView: React.FC = () => {
           api.getNetworkInterfaces(),
         ]);
         if (!active) return;
-        setOriginal(prefs);
-        setDraft(structuredClone(prefs));
+        const normalized: AppPreferences = { ...prefs, web_ui_password: '' };
+        setOriginal(normalized);
+        setDraft(structuredClone(normalized));
         setNetInterfaces(ifaces);
       } catch (e) {
         notify(e instanceof Error ? e.message : 'Failed to load preferences', 'error');
@@ -56,6 +58,10 @@ export const SettingsView: React.FC = () => {
     if (!original || !draft) return 0;
     let count = 0;
     for (const k of Object.keys(draft)) {
+      if (WRITE_ONLY_KEYS.has(k)) {
+        if (typeof draft[k] === 'string' && (draft[k] as string).length > 0) count++;
+        continue;
+      }
       if (JSON.stringify(draft[k]) !== JSON.stringify(original[k])) count++;
     }
     return count;
@@ -73,12 +79,20 @@ export const SettingsView: React.FC = () => {
     try {
       const diff: Partial<AppPreferences> = {};
       for (const k of Object.keys(draft)) {
+        if (WRITE_ONLY_KEYS.has(k)) {
+          if (typeof draft[k] === 'string' && (draft[k] as string).length > 0) {
+            (diff as Record<string, unknown>)[k] = draft[k];
+          }
+          continue;
+        }
         if (JSON.stringify(draft[k]) !== JSON.stringify(original[k])) {
           (diff as Record<string, unknown>)[k] = draft[k];
         }
       }
       await api.setPreferences(diff);
-      setOriginal(structuredClone(draft));
+      const nextBaseline: AppPreferences = { ...structuredClone(draft), web_ui_password: '' };
+      setOriginal(nextBaseline);
+      setDraft(structuredClone(nextBaseline));
       await refreshNow();
       notify(`Saved ${Object.keys(diff).length} qBittorrent preference(s)`, 'success');
     } catch (e) {
@@ -107,7 +121,7 @@ export const SettingsView: React.FC = () => {
             <p className="text-xs text-on-surface-variant">
               {mode === 'basic'
                 ? 'Essential downloads, transfer speeds, connections, BitTorrent, and WebUI preferences'
-                : `All ${Object.keys(draft).length} qBittorrent preferences including VPN binding, proxy, scheduler, RSS, and libtorrent`}
+                : 'Complete qBittorrent configuration — all Basic & Advanced settings plus every preference exposed by your server'}
             </p>
           </div>
 
@@ -131,7 +145,7 @@ export const SettingsView: React.FC = () => {
               }`}
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
-              Advanced
+              Advanced (All)
             </button>
           </div>
         </div>
@@ -316,7 +330,7 @@ export const SettingsView: React.FC = () => {
             </SectionCard>
 
             <SectionCard icon={<Globe className="w-4 h-4" />} title="Web UI">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4">
                 <NumberInput
                   label="WebUI Port"
                   value={draft.web_ui_port}
@@ -330,6 +344,19 @@ export const SettingsView: React.FC = () => {
                     value={draft.web_ui_username}
                     onChange={(e) => setField('web_ui_username', e.target.value)}
                     className="w-full h-9 px-3 rounded-xl bg-surface-container border border-outline-variant text-xs text-on-surface focus:outline-none focus:border-primary"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-on-surface-variant mb-1">
+                    New WebUI Password
+                  </label>
+                  <input
+                    type="password"
+                    autoComplete="new-password"
+                    value={typeof draft.web_ui_password === 'string' ? draft.web_ui_password : ''}
+                    onChange={(e) => setField('web_ui_password', e.target.value)}
+                    placeholder="Leave blank to keep"
+                    className="w-full h-9 px-3 rounded-xl bg-surface-container border border-outline-variant text-xs text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary"
                   />
                 </div>
               </div>
@@ -366,10 +393,10 @@ export const SettingsView: React.FC = () => {
                 </div>
                 <div>
                   <div className="text-sm font-semibold text-on-surface">
-                    Show Advanced Settings
+                    Show Advanced Settings (All)
                   </div>
                   <div className="text-xs text-on-surface-variant mt-0.5">
-                    Access VPN interface binding, proxy, IP filter, speed scheduler, HTTPS, RSS, disk I/O, libtorrent, and every server preference
+                    Includes all Basic settings plus VPN interface binding, proxy, I2P, IP filter, speed scheduler, HTTPS, RSS, logging, disk I/O, libtorrent, and every server preference
                   </div>
                 </div>
               </div>
