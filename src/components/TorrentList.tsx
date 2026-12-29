@@ -137,7 +137,7 @@ export const TorrentList: React.FC = () => {
   const padY = density === 'compact' ? 'py-2' : 'py-3';
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 px-3 md:px-5 pt-2.5 pb-16 md:pb-4 relative">
+    <div className="md:flex-1 flex flex-col md:min-h-0 px-3 md:px-5 pt-2.5 pb-20 md:pb-4 relative">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 min-h-[28px]">
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
           <span className="font-medium text-on-surface-variant">
@@ -387,7 +387,7 @@ export const TorrentList: React.FC = () => {
             </table>
           </div>
 
-          <div className="md:hidden flex-1 overflow-y-auto space-y-2.5">
+          <div className="md:hidden space-y-2.5">
             {filteredTorrents.map((t) => (
               <TorrentCard
                 key={t.hash}
@@ -408,7 +408,7 @@ export const TorrentList: React.FC = () => {
           </div>
         </>
       ) : (
-        <div className="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-3 auto-rows-max pb-4">
+        <div className="md:flex-1 md:overflow-y-auto grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-3 auto-rows-max pb-4">
           {filteredTorrents.map((t) => (
             <TorrentCard
               key={t.hash}

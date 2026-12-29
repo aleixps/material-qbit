@@ -76,40 +76,50 @@ export const SpeedGraph: React.FC = () => {
     );
 
   return (
-    <div className="mx-3 md:mx-5 mt-3 mb-1 rounded-3xl bg-surface-container border border-outline-variant p-3.5 md:p-4 m3-elev-1">
-      <div className="flex flex-col lg:flex-row lg:items-center gap-4">
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2.5 lg:w-[300px] shrink-0">
-          <div className="rounded-2xl bg-surface-low px-3 py-2.5 border border-outline-variant/60">
-            <div className="flex items-center gap-1.5 text-[11px] font-medium text-on-surface-variant">
-              <span className="h-4 w-4 rounded-full bg-dl-container text-dl flex items-center justify-center">
-                <ArrowDown className="w-2.5 h-2.5" />
+    <div className="mx-3 md:mx-5 mt-2.5 md:mt-3 mb-1 shrink-0 rounded-2xl md:rounded-3xl bg-surface-container border border-outline-variant p-2.5 md:p-4 m3-elev-1">
+      <div className="flex flex-col lg:flex-row lg:items-center gap-2.5 lg:gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2 md:gap-2.5 lg:w-[300px] shrink-0">
+          <div className="rounded-xl md:rounded-2xl bg-surface-low px-2.5 py-1.5 md:px-3 md:py-2.5 border border-outline-variant/60">
+            <div className="flex items-center justify-between gap-1 text-[10px] md:text-[11px] font-medium text-on-surface-variant">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-3.5 w-3.5 md:h-4 md:w-4 rounded-full bg-dl-container text-dl flex items-center justify-center">
+                  <ArrowDown className="w-2.5 h-2.5" />
+                </span>
+                Download
               </span>
-              Download
+              <span className="sm:hidden font-mono tabular-nums text-[10px] opacity-80">
+                {formatBytes(serverState.dl_info_data, 1)}
+              </span>
             </div>
-            <div className="mt-1 text-base font-semibold font-mono tabular-nums text-dl tracking-tight">
+            <div className="mt-0.5 md:mt-1 text-sm md:text-base font-semibold font-mono tabular-nums text-dl tracking-tight">
               {formatSpeed(activePoint ? activePoint.dl : serverState.dl_info_speed)}
             </div>
-            <div className="text-[11px] text-on-surface-variant tabular-nums">
+            <div className="hidden sm:block text-[11px] text-on-surface-variant tabular-nums">
               Session {formatBytes(serverState.dl_info_data, 1)}
             </div>
           </div>
 
-          <div className="rounded-2xl bg-surface-low px-3 py-2.5 border border-outline-variant/60">
-            <div className="flex items-center gap-1.5 text-[11px] font-medium text-on-surface-variant">
-              <span className="h-4 w-4 rounded-full bg-ul-container text-ul flex items-center justify-center">
-                <ArrowUp className="w-2.5 h-2.5" />
+          <div className="rounded-xl md:rounded-2xl bg-surface-low px-2.5 py-1.5 md:px-3 md:py-2.5 border border-outline-variant/60">
+            <div className="flex items-center justify-between gap-1 text-[10px] md:text-[11px] font-medium text-on-surface-variant">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-3.5 w-3.5 md:h-4 md:w-4 rounded-full bg-ul-container text-ul flex items-center justify-center">
+                  <ArrowUp className="w-2.5 h-2.5" />
+                </span>
+                Upload
               </span>
-              Upload
+              <span className="sm:hidden font-mono tabular-nums text-[10px] opacity-80">
+                {formatBytes(serverState.up_info_data, 1)}
+              </span>
             </div>
-            <div className="mt-1 text-base font-semibold font-mono tabular-nums text-ul tracking-tight">
+            <div className="mt-0.5 md:mt-1 text-sm md:text-base font-semibold font-mono tabular-nums text-ul tracking-tight">
               {formatSpeed(activePoint ? activePoint.ul : serverState.up_info_speed)}
             </div>
-            <div className="text-[11px] text-on-surface-variant tabular-nums">
+            <div className="hidden sm:block text-[11px] text-on-surface-variant tabular-nums">
               Session {formatBytes(serverState.up_info_data, 1)}
             </div>
           </div>
 
-          <div className="rounded-2xl bg-surface-low px-3 py-2 border border-outline-variant/60 flex items-center justify-between gap-2">
+          <div className="hidden sm:flex rounded-2xl bg-surface-low px-3 py-2 border border-outline-variant/60 items-center justify-between gap-2">
             <div>
               <div className="text-[11px] text-on-surface-variant flex items-center gap-1">
                 <HardDrive className="w-3 h-3" /> Free Disk
@@ -126,7 +136,7 @@ export const SpeedGraph: React.FC = () => {
             </div>
           </div>
 
-          <div className="rounded-2xl bg-surface-low px-3 py-2 border border-outline-variant/60 flex items-center justify-between gap-2">
+          <div className="hidden sm:flex rounded-2xl bg-surface-low px-3 py-2 border border-outline-variant/60 items-center justify-between gap-2">
             <div>
               <div className="text-[11px] text-on-surface-variant flex items-center gap-1">
                 {connIcon}
@@ -146,15 +156,19 @@ export const SpeedGraph: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex-1 min-w-0 relative rounded-2xl bg-surface-low border border-outline-variant/60 px-3 py-2">
-          <div className="flex items-center justify-between text-[11px] text-on-surface-variant mb-1">
-            <div className="flex items-center gap-3">
-              <span className="font-medium text-on-surface">Live Transfer Throughput</span>
+        <div className="flex-1 min-w-0 relative rounded-xl md:rounded-2xl bg-surface-low border border-outline-variant/60 px-2.5 py-1.5 md:px-3 md:py-2">
+          <div className="flex items-center justify-between text-[10px] md:text-[11px] text-on-surface-variant mb-1 gap-2">
+            <div className="flex items-center gap-2 md:gap-3 min-w-0">
+              <span className="font-medium text-on-surface truncate">Live Throughput</span>
+              <span className="sm:hidden inline-flex items-center gap-1.5 font-mono tabular-nums text-[10px] text-on-surface-variant">
+                {connIcon}
+                {formatBytes(serverState.free_space_on_disk, 1)} · R {serverState.global_ratio}
+              </span>
               <span className="hidden sm:inline font-mono tabular-nums text-on-surface-variant">
                 Peak {formatSpeed(maxSpeed / 1.15)}
               </span>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 md:gap-3 shrink-0">
               {activePoint && (
                 <span className="font-mono tabular-nums text-on-surface bg-surface-high px-2 py-0.5 rounded-full text-[10px]">
                   ↓ {formatSpeed(activePoint.dl)} · ↑ {formatSpeed(activePoint.ul)}
@@ -162,11 +176,11 @@ export const SpeedGraph: React.FC = () => {
               )}
               <button
                 onClick={() => setShowGraph(false)}
-                className="inline-flex items-center gap-1 text-[11px] text-on-surface-variant hover:text-on-surface cursor-pointer"
+                className="inline-flex items-center gap-0.5 text-[11px] text-on-surface-variant hover:text-on-surface cursor-pointer"
                 title="Collapse stats banner"
               >
                 <ChevronUp className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Hide</span>
+                <span>Hide</span>
               </button>
             </div>
           </div>
@@ -174,7 +188,7 @@ export const SpeedGraph: React.FC = () => {
           <svg
             viewBox={`0 0 ${width} ${height}`}
             preserveAspectRatio="none"
-            className="w-full h-[94px] select-none cursor-crosshair overflow-visible"
+            className="w-full h-[56px] md:h-[94px] select-none cursor-crosshair overflow-visible"
             onMouseMove={(e) => {
               const rect = e.currentTarget.getBoundingClientRect();
               const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));

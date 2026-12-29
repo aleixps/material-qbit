@@ -35,7 +35,6 @@ const AppShell: React.FC = () => {
   const [draggingFiles, setDraggingFiles] = useState(false);
   const dragDepthRef = useRef(0);
 
-  // Global keyboard shortcuts
   useEffect(() => {
     if (authState !== 'authenticated') return;
 
@@ -86,7 +85,6 @@ const AppShell: React.FC = () => {
     selectedHashes.size,
   ]);
 
-  // Global .torrent file drag & drop
   useEffect(() => {
     if (authState !== 'authenticated') return;
 
@@ -159,10 +157,10 @@ const AppShell: React.FC = () => {
         )}
 
         {activePage === 'torrents' && (
-          <>
+          <div className="flex-1 min-h-0 flex flex-col overflow-y-auto md:overflow-hidden">
             <SpeedGraph />
             <TorrentList />
-          </>
+          </div>
         )}
         {activePage === 'search' && <SearchView />}
         {activePage === 'categories' && <CategoriesTagsView />}
@@ -175,7 +173,6 @@ const AppShell: React.FC = () => {
       <CommandPalette />
       <ShortcutsDialog />
 
-      {/* Global .torrent Drag & Drop Overlay */}
       {draggingFiles && (
         <div className="fixed inset-0 z-50 bg-surface/85 backdrop-blur-md flex items-center justify-center p-6 pointer-events-none">
           <div className="rounded-[32px] border-2 border-dashed border-primary bg-primary-container/30 px-12 py-10 text-center m3-elev-3">
@@ -188,7 +185,6 @@ const AppShell: React.FC = () => {
         </div>
       )}
 
-      {/* Material 3 Snackbars / Toasts */}
       <div className="fixed bottom-18 md:bottom-5 right-4 z-50 flex flex-col gap-2 pointer-events-none">
         {toasts.map((t) => (
           <div

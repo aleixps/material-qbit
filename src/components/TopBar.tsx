@@ -168,7 +168,6 @@ export const TopBar: React.FC<{ searchInputRef: React.RefObject<HTMLInputElement
             active={showGraph}
             onClick={() => setShowGraph(!showGraph)}
             title="Toggle live speed graph"
-            className="hidden sm:inline-flex"
           >
             <Activity className="w-4 h-4" />
           </M3IconButton>
